@@ -1,0 +1,28 @@
+name: Build il2cppdumper
+
+on:
+  workflow_dispatch: # Позволяет запускать сборку вручную
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Android NDK
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r28b # Можно попробовать r29, если эта версия не подойдет
+
+      - name: Build with ndk-build
+        run: |
+          export NDK_HOME=${{ steps.setup-ndk.outputs.ndk-path }}
+          $NDK_HOME/ndk-build NDK_PROJECT_PATH=. NDK_APPLICATION_MK=./jni/Application.mk
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: libil2cppdumper-so
+          path: libs/
